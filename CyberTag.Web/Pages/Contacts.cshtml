@@ -1,0 +1,55 @@
+@page
+@{
+    ViewData["Title"] = "Контакты";
+    var managers = new[]
+    {
+        new { Name = "Алина Данченкова", Phone = "+7 (900) 225-55-52", Number = "79002255552", Vk = "laserwar_order67" },
+        new { Name = "Дарья Кузьменкова", Phone = "+7 (904) 360-40-99", Number = "79043604099", Vk = "lw_manager" },
+        new { Name = "Наталья Орлова", Phone = "+7 (951) 694-01-00", Number = "79516940100", Vk = "laserwar_store" },
+        new { Name = "Елена Крылова", Phone = "+7 (951) 701-77-55", Number = "79517017755", Vk = "laserwar_shop" }
+    };
+}
+<section class="container section page-section">
+    <header class="page-heading">
+        <h1>Контакты</h1>
+        <p>Свяжитесь с CYBERTAG по вопросам об оборудовании и запуске арены.</p>
+    </header>
+    <div class="two-columns">
+        <section class="panel card-content">
+            <h2>Общие контакты</h2>
+            <address class="contact-links">
+                <a class="text-link" href="tel:+78005518802">8 (800) 551-88-02</a>
+                <a class="text-link" href="mailto:order@laserwar.com">order@laserwar.com</a>
+            </address>
+        </section>
+        <section class="panel card-content">
+            <h2>Адрес офиса</h2>
+            <address>Россия, г. Смоленск, ул. Попова, 40/2</address>
+            <a class="text-link" href="https://yandex.ru/maps/?pt=32.095922%2C54.770094&amp;z=16">Открыть на карте <span aria-hidden="true">↗</span></a>
+        </section>
+    </div>
+    <section class="contact-team" aria-labelledby="sales">
+        <h2 id="sales">Отдел продаж</h2>
+        <div class="two-columns">
+            @foreach (var manager in managers)
+            {
+                <article class="panel card-content">
+                    <h3>@manager.Name</h3>
+                    <address class="contact-links">
+                        <a class="text-link" href="@("tel:+" + manager.Number)">@manager.Phone</a>
+                        <div class="contact-socials">
+                            <a href="@("https://t.me/+" + manager.Number)" aria-label="@($"Telegram — {manager.Name}")">Telegram</a>
+                            <a href="@("https://wa.me/" + manager.Number)" aria-label="@($"WhatsApp — {manager.Name}")">WhatsApp</a>
+                            <a href="@("https://vk.com/" + manager.Vk)" aria-label="@($"ВКонтакте — {manager.Name}")">ВКонтакте</a>
+                            <a href="@("https://maxln.ru/" + manager.Number)" aria-label="@($"MAX — {manager.Name}")">MAX</a>
+                        </div>
+                    </address>
+                </article>
+            }
+        </div>
+    </section>
+    <footer class="contact-footer">
+        <a class="text-link" href="https://cybertag.ru/kontakty/">Контакты на официальном сайте <span aria-hidden="true">↗</span></a>
+        <a class="button button-primary" asp-page="/Cabinet" asp-fragment="booking">Забронировать игру <span aria-hidden="true">↗</span></a>
+    </footer>
+</section>

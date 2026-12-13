@@ -1,0 +1,23 @@
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Вход";
+}
+<section class="container section page-section">
+    <div class="auth panel card-content">
+        <h1>Вход</h1>
+        <p>Войдите, чтобы забронировать игру и посмотреть свои заявки.</p>
+        <form method="post" class="form">
+            <input asp-for="ReturnUrl" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="validation"></div>
+            <label asp-for="Input.Login"></label>
+            <input asp-for="Input.Login" autocomplete="username" maxlength="40" required />
+            <span asp-validation-for="Input.Login"></span>
+            <label asp-for="Input.Password"></label>
+            <input asp-for="Input.Password" autocomplete="current-password" maxlength="100" required />
+            <span asp-validation-for="Input.Password"></span>
+            <button type="submit" class="button button-primary">Войти <span aria-hidden="true">↗</span></button>
+        </form>
+        <p class="auth-note">Впервые на сайте? <a class="text-link" asp-page="/Register" asp-route-returnUrl="@Model.ReturnUrl">Зарегистрироваться</a></p>
+    </div>
+</section>

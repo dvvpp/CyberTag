@@ -1,0 +1,19 @@
+@page
+@{
+    ViewData["Title"] = "О компании";
+}
+<section class="container section page-section">
+    <header class="page-heading">
+        <h1>О компании</h1>
+        <p>CYBERTAG разрабатывает оборудование и программное обеспечение для аренного лазертага.</p>
+    </header>
+    <div class="story panel">
+        <img src="~/images/arena-news.webp" alt="Лазертаг-арена CYBERTAG" width="865" height="460" />
+        <div class="card-content">
+            <h2>Как проходит игра</h2>
+            <p>Перед раундом участники получают бластеры и жилеты с датчиками. Инструктор объясняет правила и помогает настроить оборудование.</p>
+            <p>Команды выполняют задания игрового сценария. Система регистрирует попадания и подсчитывает очки.</p>
+            <a class="text-link" asp-page="/Equipment">Посмотреть оборудование <span aria-hidden="true">↗</span></a>
+        </div>
+    </div>
+</section>

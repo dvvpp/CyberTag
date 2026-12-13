@@ -1,0 +1,25 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Аренный лазертаг";
+}
+<section class="hero">
+    <div class="container hero-inner">
+        <div class="hero-content">
+            <p class="eyebrow hero-label">Аренный лазертаг</p>
+            <h1>Играй<br />в реальности<span>.</span></h1>
+            <p class="hero-description">Соберите команду и забронируйте игру на лазертаг-арене CYBERTAG.</p>
+            <div class="actions">
+                <a class="button button-primary" asp-page="/Cabinet" asp-fragment="booking">Забронировать <span aria-hidden="true">↗</span></a>
+                <a class="button button-outline" asp-page="/Equipment">Оборудование</a>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="container section" aria-labelledby="latest-news">
+    <header class="section-header">
+        <h2 id="latest-news">Последние новости</h2>
+        <a class="text-link" asp-page="/News">Все новости <span aria-hidden="true">↗</span></a>
+    </header>
+    <partial name="_NewsCards" model="Model.Items" />
+</section>

@@ -1,0 +1,23 @@
+@model IReadOnlyList<CyberTag.Data.News>
+@if (Model.Count == 0)
+{
+    <p class="muted">Новости пока отсутствуют.</p>
+}
+else
+{
+    var photos = new[] { "arena-news.webp", "training.webp", "team.webp" };
+    <div class="cards">
+        @for (var index = 0; index < Model.Count; index++)
+        {
+            var item = Model[index];
+            <article class="card news-card">
+                <img src="@Url.Content("~/images/" + photos[index % photos.Length])" alt="" width="350" height="186" loading="lazy" />
+                <div class="card-content">
+                    <time datetime="@item.Date.ToString("yyyy-MM-dd")">@item.Date.ToString("d MMMM yyyy")</time>
+                    <h3>@item.Title</h3>
+                    <p>@item.Text</p>
+                </div>
+            </article>
+        }
+    </div>
+}

@@ -1,0 +1,28 @@
+@page
+@model EquipmentModel
+@{
+    ViewData["Title"] = "Оборудование";
+}
+<section class="container section page-section">
+    <header class="page-heading">
+        <h1>Оборудование</h1>
+        <p>Инвентарь арены и его текущее состояние.</p>
+    </header>
+    @if (Model.Items.Count == 0)
+    {
+        <p class="muted">На складе пока нет оборудования.</p>
+    }
+    else
+    {
+        <div class="cards">
+            @foreach (var item in Model.Items)
+            {
+                <article class="card inventory-card">
+                    <h2>@item.Name</h2>
+                    <p><strong class="quantity">@item.Quantity</strong> шт.</p>
+                    <span class="status @(item.Status == EquipmentStatuses.Available ? "success" : "pending")">@item.Status</span>
+                </article>
+            }
+        </div>
+    }
+</section>

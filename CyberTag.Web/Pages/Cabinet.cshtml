@@ -1,0 +1,175 @@
+@page
+@model CabinetModel
+@{
+    ViewData["Title"] = "Личный кабинет";
+}
+<section class="container section page-section">
+    <header class="page-heading heading-with-action">
+        <div>
+            <h1>Личный кабинет</h1>
+            <p>@Model.FullName</p>
+        </div>
+        <form method="post" asp-page-handler="Logout">
+            <button class="button button-outline" type="submit">Выйти</button>
+        </form>
+    </header>
+    @if (TempData["BookingMessage"] is string message)
+    {
+        <p class="notice" role="status">@message</p>
+    }
+    @if (TempData["BookingError"] is string error)
+    {
+        <p class="notice notice-error" role="alert">@error</p>
+    }
+    <div class="cabinet-layout">
+        <section class="panel card-content" id="booking" aria-labelledby="create-booking">
+            <h2 id="create-booking">Забронировать игру</h2>
+            <p class="booking-details">Одна команда на арене · ежедневно с 12:00 до 22:00</p>
+            <nav class="booking-duration" aria-label="Длительность игры">
+                <strong>Длительность игры</strong>
+                <div class="duration-options">
+                    @for (var hours = 1; hours <= CabinetModel.MaxHours; hours++)
+                    {
+                        <a class="calendar-option duration-option" aria-current="@(hours == Model.Hours ? "true" : null)"
+                           asp-page="/Cabinet" asp-route-week="@Model.Week" asp-route-day="@CabinetModel.DayKey(Model.SelectedDay.Date)"
+                           asp-route-hours="@hours" asp-route-players="@Model.Input.PlayersCount" asp-fragment="booking">
+                            @CabinetModel.HourLabel(hours)
+                        </a>
+                    }
+                </div>
+                <span asp-validation-for="Hours" role="alert"></span>
+            </nav>
+            <nav class="calendar-navigation" aria-label="Недели">
+                @if (Model.Week > 0)
+                {
+                    <a class="calendar-arrow calendar-option" asp-page="/Cabinet" asp-route-hours="@Model.Hours" asp-route-players="@Model.Input.PlayersCount" asp-route-week="@(Model.Week - 1)" asp-fragment="booking" aria-label="Предыдущая неделя">‹</a>
+                }
+                else
+                {
+                    <span class="calendar-arrow" aria-hidden="true">‹</span>
+                }
+                <strong>@Model.Calendar[0].Date.ToString("d MMM") – @Model.Calendar[^1].Date.ToString("d MMM")</strong>
+                @if (Model.HasNextWeek)
+                {
+                    <a class="calendar-arrow calendar-option" asp-page="/Cabinet" asp-route-hours="@Model.Hours" asp-route-players="@Model.Input.PlayersCount" asp-route-week="@(Model.Week + 1)" asp-fragment="booking" aria-label="Следующая неделя">›</a>
+                }
+                else
+                {
+                    <span class="calendar-arrow" aria-hidden="true">›</span>
+                }
+            </nav>
+            <nav class="calendar-days" aria-label="Даты со свободными сеансами">
+                @foreach (var day in Model.Calendar)
+                {
+                    var label = day.Date.ToString("dddd, d MMMM");
+                    if (day.Slots.Count == 0)
+                    {
+                        <span class="calendar-day is-unavailable" aria-label="@label — нет свободных сеансов">
+                            <span>@day.Date.ToString("ddd")</span><strong>@day.Date.Day</strong>
+                        </span>
+                    }
+                    else
+                    {
+                        <a class="calendar-day calendar-option" aria-label="@label"
+                           data-last-start="@day.Slots[^1].ToUniversalTime().ToString("O")"
+                           asp-route-hours="@Model.Hours" asp-route-players="@Model.Input.PlayersCount"
+                           aria-current="@(day == Model.SelectedDay ? "date" : null)"
+                           asp-page="/Cabinet" asp-route-week="@Model.Week" asp-route-day="@CabinetModel.DayKey(day.Date)" asp-fragment="booking">
+                            <span>@day.Date.ToString("ddd")</span><strong>@day.Date.Day</strong>
+                        </a>
+                    }
+                }
+            </nav>
+            <form method="post" asp-page="/Cabinet" class="form booking-form">
+                <input type="hidden" name="Hours" value="@Model.Hours" />
+                <input type="hidden" name="Week" value="@Model.Week" />
+                <input type="hidden" name="Day" value="@CabinetModel.DayKey(Model.SelectedDay.Date)" />
+                <fieldset class="booking-times">
+                    <legend>Свободные интервалы <span>· @Model.SelectedDay.Date.ToString("d MMMM")</span></legend>
+                    <p id="no-booking-slots" hidden="@(Model.SelectedDay.Slots.Count > 0)">Для этой длительности свободных интервалов нет. Выберите другой день или длительность.</p>
+                    @if (Model.SelectedDay.Slots.Count > 0)
+                    {
+                        <div class="slot-list">
+                            @foreach (var slot in Model.SelectedDay.Slots)
+                            {
+                                var key = CabinetModel.SlotKey(slot);
+                                <label class="slot-option" data-start="@slot.ToUniversalTime().ToString("O")">
+                                    <input type="radio" asp-for="Input.Slot" id="slot-@slot.Hour" value="@key" required />
+                                    <span>@slot.ToString("HH:mm")–@slot.AddHours(Model.Hours).ToString("HH:mm")</span>
+                                </label>
+                            }
+                        </div>
+                    }
+                    <span asp-validation-for="Input.Slot" role="alert"></span>
+                </fieldset>
+                <label asp-for="Input.PlayersCount"></label>
+                <input asp-for="Input.PlayersCount" type="number" min="@CabinetModel.MinPlayers" max="@CabinetModel.MaxPlayers" step="1" required aria-describedby="players-help" />
+                <small id="players-help">От @CabinetModel.MinPlayers до @CabinetModel.MaxPlayers игроков за сеанс.</small>
+                <span asp-validation-for="Input.PlayersCount" role="alert"></span>
+                <label asp-for="Input.Comment"></label>
+                <textarea asp-for="Input.Comment" rows="3" maxlength="500" placeholder="Пожелания к игре (необязательно)"></textarea>
+                <span asp-validation-for="Input.Comment" role="alert"></span>
+                <div class="booking-price">
+                    <div>
+                        <label for="booking-total">Стоимость игры</label>
+                        <small>@CabinetModel.FormatRubles(BookingTariff.RublesPerPlayer) за игрока в час · учебный тариф</small>
+                    </div>
+                    <output id="booking-total" for="Input_PlayersCount" data-unit-price="@BookingTariff.RublesPerPlayer" data-hours="@Model.Hours">@(Model.PreviewPrice is long price ? CabinetModel.FormatRubles(price) : "—")</output>
+                </div>
+                <button class="button button-primary" type="submit" disabled="@(Model.SelectedDay.Slots.Count == 0)">Отправить заявку <span aria-hidden="true">↗</span></button>
+            </form>
+        </section>
+        <section class="panel card-content booking-history" aria-labelledby="my-bookings">
+            <h2 id="my-bookings">Мои брони</h2>
+            @if (Model.Bookings.Count == 0)
+            {
+                <p class="muted">У вас пока нет броней.</p>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th scope="col">Дата и время</th><th scope="col">Игроки</th><th scope="col">Цена игры</th><th scope="col">Статус</th></tr></thead>
+                        <tbody>
+                            @foreach (var booking in Model.Bookings)
+                            {
+                                var statusStyle = booking.Status switch
+                                {
+                                    BookingStatuses.Confirmed => "success",
+                                    BookingStatuses.Completed => "completed",
+                                    BookingStatuses.Rejected => "rejected",
+                                    BookingStatuses.Cancelled => "cancelled",
+                                    _ => "pending"
+                                };
+                                <tr>
+                                    <td><time datetime="@CabinetModel.SlotKey(booking.BookingDate)">@booking.BookingDate.ToString("dd.MM.yyyy")</time>
+                                        <span class="booking-period">@booking.BookingDate.ToString("HH:mm")–@booking.EndTime.ToString("HH:mm")</span></td>
+                                    <td>@booking.PlayersCount</td>
+                                    <td class="booking-amount">@CabinetModel.FormatRubles(booking.TotalPriceRubles)</td>
+                                    <td>
+                                        <span class="status @statusStyle">@booking.Status</span>
+                                        @if (Model.CanCancel(booking))
+                                        {
+                                            <form method="post" asp-page-handler="Cancel" asp-route-week="@Model.Week"
+                                                  asp-route-day="@CabinetModel.DayKey(Model.SelectedDay.Date)" asp-route-hours="@Model.Hours"
+                                                  asp-route-players="@Model.Input.PlayersCount" class="cancel-booking">
+                                                <input type="hidden" name="bookingId" value="@booking.Id" />
+                                                <button type="submit" class="cancel-button"
+                                                        aria-label="Отменить бронь на @booking.BookingDate.ToString("dd.MM.yyyy HH:mm")">Отменить</button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                                @if (!string.IsNullOrEmpty(booking.Comment))
+                                {
+                                    <tr class="booking-comment"><td colspan="4"><strong>Комментарий</strong> @booking.Comment</td></tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+</section>
+<script src="~/js/booking.js" asp-append-version="true" defer></script>
