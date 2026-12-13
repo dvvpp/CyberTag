@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "CyberTag — сайт и админка",
+    "Projects": [
+      {
+        "Path": "CyberTag.Web\\CyberTag.Web.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "CyberTag.Admin\\CyberTag.Admin.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]
