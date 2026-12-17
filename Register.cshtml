@@ -1,0 +1,29 @@
+@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Регистрация";
+}
+<section class="container section page-section">
+    <div class="auth panel card-content">
+        <h1>Регистрация</h1>
+        <p>Создайте аккаунт, чтобы записаться на игру.</p>
+        <form method="post" class="form">
+            <input asp-for="ReturnUrl" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="validation"></div>
+            <label asp-for="Input.FullName"></label>
+            <input asp-for="Input.FullName" autocomplete="name" maxlength="100" required />
+            <span asp-validation-for="Input.FullName"></span>
+            <label asp-for="Input.Phone"></label>
+            <input asp-for="Input.Phone" type="tel" autocomplete="tel" maxlength="18" placeholder="+7 (999) 123-45-67" pattern="(?:\+7|8)(?: |-)?(?:\([3-9][0-9]{2}\)|[3-9][0-9]{2})(?: |-)?[0-9]{3}(?: |-)?[0-9]{2}(?: |-)?[0-9]{2}" title="Введите российский номер: +7 (999) 123-45-67 или 8 999 123-45-67" required />
+            <span asp-validation-for="Input.Phone"></span>
+            <label asp-for="Input.Login"></label>
+            <input asp-for="Input.Login" autocomplete="username" minlength="3" maxlength="40" required />
+            <span asp-validation-for="Input.Login"></span>
+            <label asp-for="Input.Password"></label>
+            <input asp-for="Input.Password" autocomplete="new-password" minlength="6" maxlength="100" required />
+            <span asp-validation-for="Input.Password"></span>
+            <button type="submit" class="button button-primary">Создать аккаунт <span aria-hidden="true">↗</span></button>
+        </form>
+        <p class="auth-note">Уже есть аккаунт? <a class="text-link" asp-page="/Login" asp-route-returnUrl="@Model.ReturnUrl">Войти</a></p>
+    </div>
+</section>
