@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.RegularExpressions;
 using CyberTag.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -7,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CyberTag.Web.Pages;
 
-public sealed class RegisterModel(CyberTagDbContext db) : PageModel
+public sealed partial class RegisterModel(CyberTagDbContext db) : PageModel
 {
     [BindProperty] public RegisterInput Input { get; set; } = new();
     [BindProperty(SupportsGet = true)] public string? ReturnUrl { get; set; }
@@ -18,13 +19,13 @@ public sealed class RegisterModel(CyberTagDbContext db) : PageModel
             return Page();
 
         var digits = string.Concat(Input.Phone.Where(char.IsAsciiDigit));
-        if (digits.Length is < 10 or > 15)
+        if (!RussianPhoneRegex().IsMatch(Input.Phone) || digits.Length != 11 || !digits.StartsWith("7"))
         {
-            ModelState.AddModelError("Input.Phone", "Укажите номер из 10–15 цифр.");
+            ModelState.AddModelError("Input.Phone", "Введите российский номер в формате +7 и 10 цифр после кода страны.");
             return Page();
         }
 
-        var phone = Input.Phone.StartsWith('+') ? "+" + digits : digits;
+        var phone = "+" + digits;
         var login = Passwords.NormalizeLogin(Input.Login);
         if (await db.Users.AnyAsync(user => user.Login == login))
         {
@@ -63,11 +64,15 @@ public sealed class RegisterModel(CyberTagDbContext db) : PageModel
         public string Login { get; set; } = "";
 
         [Display(Name = "Телефон"), Required(ErrorMessage = "Введите номер телефона.")]
-        [RegularExpression(@"\+?[0-9 ()-]{10,32}", ErrorMessage = "Укажите телефон с цифрами, пробелами, скобками или дефисами.")]
+        [RegularExpression(@"^\+7(?:[\s()-]*\d){10}$", ErrorMessage = "Введите российский номер в формате +7 и 10 цифр после кода страны.")]
         public string Phone { get; set; } = "";
 
         [Display(Name = "Пароль"), DataType(DataType.Password), Required(ErrorMessage = "Введите пароль.")]
         [StringLength(100, MinimumLength = 6, ErrorMessage = "Введите пароль от 6 до 100 символов.")]
         public string Password { get; set; } = "";
     }
+
+    // Разрешаем привычную запись номера, но код страны +7 и десять цифр обязательны.
+    [GeneratedRegex(@"^\+7(?:[\s()-]*\d){10}$")]
+    private static partial Regex RussianPhoneRegex();
 }
