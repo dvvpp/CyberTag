@@ -35,6 +35,10 @@ public static class DbInitializer
                 db.Database.ExecuteSqlRaw("ALTER TABLE Bookings ADD COLUMN DurationHours INTEGER NOT NULL DEFAULT 1");
             if (version < 4)
                 EnsureBookingDetails(db);
+            if (version < 5 && !HasBookingColumn(db, "BirthdayDiscount"))
+                db.Database.ExecuteSqlRaw("ALTER TABLE Bookings ADD COLUMN BirthdayDiscount INTEGER NOT NULL DEFAULT 0");
+            if (version < 6 && !HasColumn(db, "News", "Photo"))
+                db.Database.ExecuteSqlRaw("ALTER TABLE News ADD COLUMN Photo BLOB NULL");
             if (!db.Users.Any() && !db.Equipment.Any() && !db.Bookings.Any() && !db.News.Any()
                 && !db.CompletedBookingRecords.Any())
             {
@@ -55,17 +59,17 @@ public static class DbInitializer
                 var today = DateTime.Today;
                 db.Bookings.AddRange(
                     new Booking { User = client, BookingDate = today.AddDays(2).AddHours(16), PlayersCount = 6,
-                        TotalPriceRubles = BookingTariff.Total(6, 1) },
+                        TotalPriceRubles = BookingTariff.Total(today.AddDays(2), 6, 1) },
                     new Booking
                     {
                         User = client, BookingDate = today.AddDays(5).AddHours(18), PlayersCount = 10,
-                        Status = BookingStatuses.Confirmed, TotalPriceRubles = BookingTariff.Total(10, 1)
+                        Status = BookingStatuses.Confirmed, TotalPriceRubles = BookingTariff.Total(today.AddDays(5), 10, 1)
                     },
                     new Booking
                     {
                         User = client, BookingDate = today.AddDays(-1).AddHours(16), DurationHours = 2,
                         PlayersCount = 8, Status = BookingStatuses.Completed,
-                        CompletedAt = today.AddDays(-1).AddHours(18), TotalPriceRubles = BookingTariff.Total(8, 2)
+                        CompletedAt = today.AddDays(-1).AddHours(18), TotalPriceRubles = BookingTariff.Total(today.AddDays(-1), 8, 2)
                     });
                 db.News.AddRange(
                     new News
@@ -88,8 +92,8 @@ public static class DbInitializer
 
             if (version < 1)
                 ExpandStarterInventory(db);
-            if (version < 4)
-                db.Database.ExecuteSqlRaw("PRAGMA user_version = 4");
+            if (version < 6)
+                db.Database.ExecuteSqlRaw("PRAGMA user_version = 6");
             transaction.Commit();
         }
         finally
@@ -105,7 +109,7 @@ public static class DbInitializer
             db.Database.ExecuteSqlRaw("ALTER TABLE Bookings ADD COLUMN TotalPriceRubles INTEGER NOT NULL DEFAULT 0");
 
         db.Database.ExecuteSqlInterpolated(
-            $"UPDATE Bookings SET TotalPriceRubles = PlayersCount * {BookingTariff.RublesPerPlayer} WHERE TotalPriceRubles = 0");
+            $"UPDATE Bookings SET TotalPriceRubles = PlayersCount * {BookingTariff.Weekday} WHERE TotalPriceRubles = 0");
     }
 
     private static void EnsureBookingDetails(CyberTagDbContext db)

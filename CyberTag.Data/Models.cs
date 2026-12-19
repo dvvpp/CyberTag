@@ -31,6 +31,7 @@ public sealed class Booking
     public DateTime EndTime => BookingDate.AddHours(DurationHours);
     public int PlayersCount { get; set; }
     public long TotalPriceRubles { get; set; }
+    public bool BirthdayDiscount { get; set; }
     [MaxLength(500)] public string Comment { get; set; } = "";
     public DateTime? CompletedAt { get; set; }
     [MaxLength(30)] public string Status { get; set; } = BookingStatuses.Pending;
@@ -52,6 +53,7 @@ public sealed class News
     [MaxLength(160)] public string Title { get; set; } = "";
     public string Text { get; set; } = "";
     public DateTime Date { get; set; }
+    public byte[]? Photo { get; set; }
 }
 
 public static class Roles
@@ -75,12 +77,4 @@ public static class BookingStatuses
     public const string Rejected = "Отклонена";
     public const string Cancelled = "Отменена";
     public const string Completed = "Проведена";
-}
-
-public static class BookingTariff
-{
-    public const int RublesPerPlayer = 600;
-
-    public static long Total(int playersCount, int durationHours) =>
-        (long)playersCount * durationHours * RublesPerPlayer;
 }

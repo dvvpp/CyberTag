@@ -6,11 +6,10 @@ namespace CyberTag.Web.Pages;
 
 public sealed class IndexModel(CyberTagDbContext db) : PageModel
 {
-    public IReadOnlyList<News> Items { get; private set; } = [];
+    public IReadOnlyList<NewsCard> Items { get; private set; } = [];
 
     public async Task OnGetAsync()
     {
-        Items = await db.News.AsNoTracking().OrderByDescending(item => item.Date)
-            .ThenByDescending(item => item.Id).Take(3).ToListAsync();
+        Items = await NewsCard.Latest(db).Take(3).ToListAsync();
     }
 }

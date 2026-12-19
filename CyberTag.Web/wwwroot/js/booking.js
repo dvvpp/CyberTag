@@ -1,4 +1,5 @@
 const players = document.getElementById("Input_PlayersCount");
+const birthday = document.getElementById("Birthday");
 const total = document.getElementById("booking-total");
 const formatRubles = new Intl.NumberFormat("ru-RU", {
     style: "currency",
@@ -7,10 +8,18 @@ const formatRubles = new Intl.NumberFormat("ru-RU", {
 });
 
 function updateTotal() {
+    const rate = Number(total.dataset.unitPrice);
+    const hours = Number(total.dataset.hours);
+    const discount = birthday.checked ? Number(total.dataset.discount) : 0;
+    document.getElementById("price-detail").textContent = validPlayerCount()
+        ? rate + " ₽ × " + players.value + " чел. × " + hours + " ч" + (discount ? " − " + discount + "%" : "")
+        : "";
     total.textContent = validPlayerCount()
-        ? formatRubles.format(players.valueAsNumber * Number(total.dataset.unitPrice) * Number(total.dataset.hours))
+        ? formatRubles.format(players.valueAsNumber * rate * hours * (100 - discount) / 100)
         : "—";
 }
+birthday.addEventListener("change", updateTotal);
+window.addEventListener("pageshow", updateTotal);
 players.addEventListener("input", updateTotal);
 updateTotal();
 
@@ -27,6 +36,7 @@ for (const link of document.querySelectorAll("a.calendar-option")) {
         } else {
             url.searchParams.delete("players");
         }
+        url.searchParams.set("birthday", String(birthday.checked));
         link.href = url.toString();
     });
 }

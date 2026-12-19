@@ -1,0 +1,56 @@
+@page
+@{
+    ViewData["Title"] = "Тарифы и акции";
+}
+<section class="container section page-section">
+    <header class="page-heading heading-with-action">
+        <div>
+            <h1>Тарифы и акции</h1>
+            <p>Цена за час игры для одного человека. В команде от 2 до 24 игроков.</p>
+        </div>
+        <a class="button button-primary" asp-page="/Cabinet" asp-fragment="booking">Выбрать время ↗</a>
+    </header>
+    <div class="cards rates">
+        <article class="card card-content">
+            <h2>Будни</h2>
+            <strong>@BookingTariff.Weekday ₽</strong>
+            <p>С понедельника по пятницу</p>
+        </article>
+        <article class="card card-content">
+            <h2>Выходные</h2>
+            <strong>@BookingTariff.Weekend ₽</strong>
+            <p>Суббота и воскресенье</p>
+        </article>
+        <article class="card card-content">
+            <h2>Праздники</h2>
+            <strong>@BookingTariff.Holiday ₽</strong>
+            <p>1–8 января, 23 февраля, 8 марта, 1 и 9 мая, 12 июня и 4 ноября</p>
+        </article>
+    </div>
+    <p class="muted rate-note">В выходные и праздники спрос на арену выше, поэтому час игры стоит дороже. Если праздник выпадает на выходной, действует праздничный тариф.</p>
+    <section class="included" aria-labelledby="included-title">
+        <h2 id="included-title">Что входит в стоимость игры</h2>
+        <div class="cards">
+            <article>
+                <h3>Аренда зала</h3>
+                <p>На всё время брони арена с лабиринтом и укрытиями в распоряжении только вашей команды.</p>
+            </article>
+            <article>
+                <h3>Оборудование</h3>
+                <p>Каждый игрок получает бластер и жилет с датчиками попаданий. Доплачивать за комплект не нужно.</p>
+            </article>
+            <article>
+                <h3>Работа инструктора</h3>
+                <p>Инструктор объяснит правила, настроит оборудование и проведёт игровые раунды.</p>
+            </article>
+        </div>
+        <p class="rate-example">Например, в будний день игра для шести человек на два часа обойдётся в <strong>@(CabinetModel.FormatRubles(BookingTariff.Weekday * 6 * 2))</strong> за всю команду.</p>
+    </section>
+    <article class="birthday-banner">
+        <p class="eyebrow">День рождения</p>
+        <h2>−@(BookingTariff.BirthdayPercent)% для всей команды</h2>
+        <p>Выберите дату рождения одного из игроков и отметьте «День рождения» в форме бронирования. Скидка действует на все тарифы в этот день.</p>
+        <p><strong>Перед игрой предъявите документ с датой рождения.</strong> Без него игра оплачивается по полной стоимости.</p>
+        <a class="button button-outline" asp-page="/Cabinet" asp-route-birthday="true" asp-fragment="booking">Забронировать со скидкой ↗</a>
+    </article>
+</section>

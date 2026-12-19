@@ -14,8 +14,9 @@
             <input asp-for="Input.FullName" autocomplete="name" maxlength="100" required />
             <span asp-validation-for="Input.FullName"></span>
             <label asp-for="Input.Phone"></label>
-            <input asp-for="Input.Phone" type="tel" autocomplete="tel" maxlength="18" pattern="\+7(?:[\s()-]*\d){10}" placeholder="+7 (999) 123-45-67" required />
-            <span asp-validation-for="Input.Phone"></span>
+            <input asp-for="Input.Phone" type="tel" autocomplete="tel" pattern="@RegisterModel.PhonePattern" aria-describedby="phone-help phone-error" title="Введите +7 и 10 цифр" placeholder="+7 (999) 123-45-67" required />
+            <small class="muted" id="phone-help">Введите +7 и ещё 10 цифр. Можно использовать пробелы, скобки и дефисы.</small>
+            <span asp-validation-for="Input.Phone" id="phone-error" aria-live="polite"></span>
             <label asp-for="Input.Login"></label>
             <input asp-for="Input.Login" autocomplete="username" minlength="3" maxlength="40" required />
             <span asp-validation-for="Input.Login"></span>
@@ -27,3 +28,4 @@
         <p class="auth-note">Уже есть аккаунт? <a class="text-link" asp-page="/Login" asp-route-returnUrl="@Model.ReturnUrl">Войти</a></p>
     </div>
 </section>
+<script src="~/js/register.js" asp-append-version="true" defer></script>

@@ -141,12 +141,28 @@ public partial class MainWindow : Window
         ChangeBookingStatus(BookingStatuses.Rejected, "Бронь отклонена. Время снова доступно на сайте.");
 
     private void CompleteBooking_Click(object sender, RoutedEventArgs e) =>
-        ChangeBookingStatus(BookingStatuses.Completed, "Игра отмечена как проведённая.");
+        FinishGame();
+
+    private void FinishGame()
+    {
+        if (BookingsGrid.SelectedItem is not Booking { BirthdayDiscount: true })
+        {
+            ChangeBookingStatus(BookingStatuses.Completed, "Игра отмечена как проведённая.");
+            return;
+        }
+
+        // При отсутствии документа возвращаем полную сумму по тарифу на момент записи.
+        var answer = MessageBox.Show(this,
+            "Документ подтверждает день рождения игрока в день игры?\nДа — сохранить скидку. Нет — провести игру по полной цене.",
+            "Проверка скидки", MessageBoxButton.YesNoCancel, MessageBoxImage.Question, MessageBoxResult.Cancel);
+        if (answer != MessageBoxResult.Cancel)
+            ChangeBookingStatus(BookingStatuses.Completed, "Игра проведена.", answer == MessageBoxResult.No);
+    }
 
     private void DeleteBooking_Click(object sender, RoutedEventArgs e)
     {
         if (BookingsGrid.SelectedItem is not Booking { Status: BookingStatuses.Cancelled or BookingStatuses.Rejected } item ||
-            MessageBox.Show(this, "Удалить заявку из истории клиента и админки?",
+            MessageBox.Show(this, "Удалить заявку из истории клиента и списка заявок?",
                 "Удаление брони", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
             return;
 
@@ -165,7 +181,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private void ChangeBookingStatus(string status, string message)
+    private void ChangeBookingStatus(string status, string message, bool removeDiscount = false)
     {
         if (BookingsGrid.SelectedItem is not Booking item)
             return;
@@ -175,9 +191,13 @@ public partial class MainWindow : Window
             using var db = new CyberTagDbContext();
             // Условия проверяются при записи, чтобы устаревшее окно не могло перезаписать решение.
             var now = DateTime.Now;
+            var amount = removeDiscount
+                ? item.TotalPriceRubles * 100 / (100 - BookingTariff.BirthdayPercent)
+                : item.TotalPriceRubles;
             var changed = status == BookingStatuses.Completed
                 ? db.Database.ExecuteSqlInterpolated($"""
-                    UPDATE Bookings SET Status = {status}, CompletedAt = {now}
+                    UPDATE Bookings SET Status = {status}, CompletedAt = {now},
+                        TotalPriceRubles = {amount}, BirthdayDiscount = {item.BirthdayDiscount && !removeDiscount}
                     WHERE Id = {item.Id} AND Status = {BookingStatuses.Confirmed}
                         AND julianday(BookingDate, '+' || DurationHours || ' hours') <= julianday({now})
                     """)
@@ -259,6 +279,8 @@ public partial class MainWindow : Window
         DeleteBookingButton.IsEnabled = selected?.Status is BookingStatuses.Cancelled or BookingStatuses.Rejected;
         BookingComment.Text = selected is null ? "Выберите бронь" :
             string.IsNullOrEmpty(selected.Comment) ? "Комментария нет" : selected.Comment;
+        if (selected?.BirthdayDiscount == true)
+            BookingComment.Text = $"День рождения · −{BookingTariff.BirthdayPercent}%. Проверьте документ с датой рождения.\n" + BookingComment.Text;
     }
 
     private void LogOut_Click(object sender, RoutedEventArgs e)

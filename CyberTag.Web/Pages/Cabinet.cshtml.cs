@@ -28,6 +28,8 @@ public sealed class CabinetModel(CyberTagDbContext db) : PageModel
     [BindProperty(SupportsGet = true)] public int Hours { get; set; } = 1;
     [BindProperty(SupportsGet = true)] public int? Players { get; set; }
 
+    [BindProperty(SupportsGet = true)] public bool Birthday { get; set; }
+
     public string FullName { get; private set; } = "";
     public IReadOnlyList<Booking> Bookings { get; private set; } = [];
     public IReadOnlyList<CalendarDay> Calendar { get; private set; } = [];
@@ -108,7 +110,7 @@ public sealed class CabinetModel(CyberTagDbContext db) : PageModel
     public long? PreviewPrice =>
         Input.PlayersCount is int players && players >= MinPlayers && players <= MaxPlayers &&
         (!ModelState.TryGetValue("Input.PlayersCount", out var field) || field.Errors.Count == 0)
-            ? BookingTariff.Total(players, Hours)
+            ? BookingTariff.Total(SelectedDay.Date, players, Hours, Birthday)
             : null;
 
     public static string FormatRubles(long price) => $"{price:N0} ₽";
@@ -129,12 +131,12 @@ public sealed class CabinetModel(CyberTagDbContext db) : PageModel
         var pending = BookingStatuses.Pending;
         var confirmed = BookingStatuses.Confirmed;
         var players = Input.PlayersCount!.Value;
-        var price = BookingTariff.Total(players, Hours);
+        var price = BookingTariff.Total(start, players, Hours, Birthday);
         var end = start.AddHours(Hours);
         var comment = Input.Comment?.Trim() ?? "";
         var changed = await db.Database.ExecuteSqlInterpolatedAsync($"""
-            INSERT INTO Bookings (UserId, BookingDate, PlayersCount, DurationHours, TotalPriceRubles, Status, Comment)
-            SELECT {userId}, {start}, {players}, {Hours}, {price}, {pending}, {comment}
+            INSERT INTO Bookings (UserId, BookingDate, PlayersCount, DurationHours, TotalPriceRubles, Status, Comment, BirthdayDiscount)
+            SELECT {userId}, {start}, {players}, {Hours}, {price}, {pending}, {comment}, {Birthday}
             WHERE NOT EXISTS (
                 SELECT 1 FROM Bookings
                 WHERE Status IN ({pending}, {confirmed})

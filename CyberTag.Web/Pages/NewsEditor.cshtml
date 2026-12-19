@@ -1,0 +1,51 @@
+@page "{id:int?}"
+@model NewsEditorModel
+@{
+    ViewData["Title"] = Model.Deleting ? "Удалить новость?" : Model.Id == null ? "Новая публикация" : "Редактирование новости";
+}
+<section class="container section page-section news-editor">
+    <header class="page-heading">
+        <p class="eyebrow">Новости арены</p>
+        <h1>@ViewData["Title"]</h1>
+    </header>
+    @if (Model.Deleting)
+    {
+        <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Id" class="panel card-content">
+            <h2>@Model.Title</h2>
+            <p>Публикация исчезнет с сайта. Отменить удаление нельзя.</p>
+            <div class="actions">
+                <button class="button button-primary" type="submit">Удалить новость</button>
+                <a class="button button-outline" asp-page="/News">Отмена</a>
+            </div>
+        </form>
+    }
+    else
+    {
+        <form method="post" asp-route-id="@Model.Id" class="form panel card-content" enctype="multipart/form-data">
+            <label asp-for="Title">Заголовок</label>
+            <input asp-for="Title" maxlength="160" required />
+            <span asp-validation-for="Title"></span>
+            <label asp-for="Body">Текст новости</label>
+            <textarea asp-for="Body" rows="8" maxlength="4000" required></textarea>
+            <span asp-validation-for="Body"></span>
+            <label asp-for="Photo">Фото новости</label>
+            <div class="photo-box">
+                <input asp-for="Photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-help" />
+                <small id="photo-help" class="muted">Выберите файл или вставьте фото через Ctrl+V. JPG, PNG или WebP до 5 МБ и 25 Мп.</small>
+                <span asp-validation-for="Photo" role="alert"></span>
+                <img id="photo-preview" alt="Предпросмотр обложки" hidden="@(!Model.HasPhoto)"
+                     src="@(Model.HasPhoto ? Url.Page("/News", "Photo", new { id = Model.Id }) : null)" />
+                <button type="button" id="reset-photo" class="cancel-button" hidden>Отменить выбор</button>
+                @if (Model.HasPhoto)
+                {
+                    <label class="remove-photo"><input asp-for="RemovePhoto" /> Вернуть стандартную обложку</label>
+                }
+            </div>
+            <div class="actions">
+                <button class="button button-primary" type="submit">@(Model.Id == null ? "Опубликовать" : "Сохранить")</button>
+                <a class="button button-outline" asp-page="/News">Отмена</a>
+            </div>
+        </form>
+        <script src="~/js/news-photo.js" asp-append-version="true" defer></script>
+    }
+</section>

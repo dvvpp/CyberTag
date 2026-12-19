@@ -9,6 +9,10 @@
             <h1>Личный кабинет</h1>
             <p>@Model.FullName</p>
         </div>
+        @if (User.IsInRole(Roles.Admin))
+        {
+            <a class="button button-outline" asp-page="/News">Управление новостями</a>
+        }
         <form method="post" asp-page-handler="Logout">
             <button class="button button-outline" type="submit">Выйти</button>
         </form>
@@ -32,7 +36,7 @@
                     {
                         <a class="calendar-option duration-option" aria-current="@(hours == Model.Hours ? "true" : null)"
                            asp-page="/Cabinet" asp-route-week="@Model.Week" asp-route-day="@CabinetModel.DayKey(Model.SelectedDay.Date)"
-                           asp-route-hours="@hours" asp-route-players="@Model.Input.PlayersCount" asp-fragment="booking">
+                           asp-route-hours="@hours" asp-route-players="@Model.Input.PlayersCount" asp-route-birthday="@Model.Birthday" asp-fragment="booking">
                             @CabinetModel.HourLabel(hours)
                         </a>
                     }
@@ -42,7 +46,7 @@
             <nav class="calendar-navigation" aria-label="Недели">
                 @if (Model.Week > 0)
                 {
-                    <a class="calendar-arrow calendar-option" asp-page="/Cabinet" asp-route-hours="@Model.Hours" asp-route-players="@Model.Input.PlayersCount" asp-route-week="@(Model.Week - 1)" asp-fragment="booking" aria-label="Предыдущая неделя">‹</a>
+                    <a class="calendar-arrow calendar-option" asp-page="/Cabinet" asp-route-hours="@Model.Hours" asp-route-players="@Model.Input.PlayersCount" asp-route-week="@(Model.Week - 1)" asp-route-birthday="@Model.Birthday" asp-fragment="booking" aria-label="Предыдущая неделя">‹</a>
                 }
                 else
                 {
@@ -51,7 +55,7 @@
                 <strong>@Model.Calendar[0].Date.ToString("d MMM") – @Model.Calendar[^1].Date.ToString("d MMM")</strong>
                 @if (Model.HasNextWeek)
                 {
-                    <a class="calendar-arrow calendar-option" asp-page="/Cabinet" asp-route-hours="@Model.Hours" asp-route-players="@Model.Input.PlayersCount" asp-route-week="@(Model.Week + 1)" asp-fragment="booking" aria-label="Следующая неделя">›</a>
+                    <a class="calendar-arrow calendar-option" asp-page="/Cabinet" asp-route-hours="@Model.Hours" asp-route-players="@Model.Input.PlayersCount" asp-route-week="@(Model.Week + 1)" asp-route-birthday="@Model.Birthday" asp-fragment="booking" aria-label="Следующая неделя">›</a>
                 }
                 else
                 {
@@ -74,12 +78,14 @@
                            data-last-start="@day.Slots[^1].ToUniversalTime().ToString("O")"
                            asp-route-hours="@Model.Hours" asp-route-players="@Model.Input.PlayersCount"
                            aria-current="@(day == Model.SelectedDay ? "date" : null)"
-                           asp-page="/Cabinet" asp-route-week="@Model.Week" asp-route-day="@CabinetModel.DayKey(day.Date)" asp-fragment="booking">
+                           asp-page="/Cabinet" asp-route-week="@Model.Week" asp-route-day="@CabinetModel.DayKey(day.Date)" asp-route-birthday="@Model.Birthday" asp-fragment="booking">
                             <span>@day.Date.ToString("ddd")</span><strong>@day.Date.Day</strong>
+                            <small>@BookingTariff.Rate(day.Date) ₽</small>
                         </a>
                     }
                 }
             </nav>
+            <p class="day-rate">@BookingTariff.Name(Model.SelectedDay.Date) · @BookingTariff.Rate(Model.SelectedDay.Date) ₽ за игрока в час</p>
             <form method="post" asp-page="/Cabinet" class="form booking-form">
                 <input type="hidden" name="Hours" value="@Model.Hours" />
                 <input type="hidden" name="Week" value="@Model.Week" />
@@ -109,12 +115,19 @@
                 <label asp-for="Input.Comment"></label>
                 <textarea asp-for="Input.Comment" rows="3" maxlength="500" placeholder="Пожелания к игре (необязательно)"></textarea>
                 <span asp-validation-for="Input.Comment" role="alert"></span>
+                <label class="birthday-option">
+                    <input asp-for="Birthday" />
+                    <span>День рождения · −@(BookingTariff.BirthdayPercent)% для всей команды
+                        <small>Только в день рождения одного из игроков. До игры предъявите документ с датой рождения. Без него действует полная цена.</small>
+                    </span>
+                </label>
                 <div class="booking-price">
                     <div>
                         <label for="booking-total">Стоимость игры</label>
-                        <small>@CabinetModel.FormatRubles(BookingTariff.RublesPerPlayer) за игрока в час · учебный тариф</small>
+                        <small id="price-detail"></small>
+                        <a class="text-link" asp-page="/Rates" target="_blank" rel="noopener">Все тарифы ↗</a>
                     </div>
-                    <output id="booking-total" for="Input_PlayersCount" data-unit-price="@BookingTariff.RublesPerPlayer" data-hours="@Model.Hours">@(Model.PreviewPrice is long price ? CabinetModel.FormatRubles(price) : "—")</output>
+                    <output id="booking-total" for="Input_PlayersCount Birthday" data-unit-price="@BookingTariff.Rate(Model.SelectedDay.Date)" data-discount="@BookingTariff.BirthdayPercent" data-hours="@Model.Hours">@(Model.PreviewPrice is long price ? CabinetModel.FormatRubles(price) : "—")</output>
                 </div>
                 <button class="button button-primary" type="submit" disabled="@(Model.SelectedDay.Slots.Count == 0)">Отправить заявку <span aria-hidden="true">↗</span></button>
             </form>
@@ -145,7 +158,12 @@
                                     <td><time datetime="@CabinetModel.SlotKey(booking.BookingDate)">@booking.BookingDate.ToString("dd.MM.yyyy")</time>
                                         <span class="booking-period">@booking.BookingDate.ToString("HH:mm")–@booking.EndTime.ToString("HH:mm")</span></td>
                                     <td>@booking.PlayersCount</td>
-                                    <td class="booking-amount">@CabinetModel.FormatRubles(booking.TotalPriceRubles)</td>
+                                    <td class="booking-amount">@CabinetModel.FormatRubles(booking.TotalPriceRubles)
+                                        @if (booking.BirthdayDiscount)
+                                        {
+                                            <small class="promo-note">День рождения · −@(BookingTariff.BirthdayPercent)%</small>
+                                        }
+                                    </td>
                                     <td>
                                         <span class="status @statusStyle">@booking.Status</span>
                                         @if (Model.CanCancel(booking))

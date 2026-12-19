@@ -4,9 +4,19 @@
     ViewData["Title"] = "Новости";
 }
 <section class="container section page-section">
-    <header class="page-heading">
+    <header class="page-heading heading-with-action">
+        <div>
         <h1>Новости</h1>
         <p>События на арене, игровые сценарии и советы для команд.</p>
+        </div>
+        @if (User.IsInRole(Roles.Admin))
+        {
+            <a class="button button-primary" asp-page="/NewsEditor">Добавить новость</a>
+        }
     </header>
+    @if (TempData["NewsMessage"] is string message)
+    {
+        <p role="status" class="notice">@message</p>
+    }
     <partial name="_NewsCards" model="Model.Items" />
 </section>

@@ -1,0 +1,45 @@
+@page
+@{
+    ViewData["Title"] = "Галерея";
+    var photos = new[]
+    {
+        ("labyrinth", "Неоновый лабиринт", "arena"),
+        ("rack", "Стойка с бластерами", "gear"),
+        ("passage", "Проходы и укрытия", "arena"),
+        ("hall", "Зал для инструктажа", "arena"),
+        ("gear", "Экипировка двух команд", "gear"),
+        ("blaster", "Бластер CYBERTAG", "product"),
+        ("vest", "Игровой жилет", "product"),
+        ("base", "Игровая база BASEX", "product"),
+        ("energizer", "Станция ENERGIZER", "product")
+    };
+}
+<section class="container section page-section">
+    <header class="page-heading heading-with-action">
+        <h1>Галерея</h1>
+        <div class="filters" role="group" aria-label="Раздел галереи">
+            <button type="button" data-filter="all" aria-pressed="true">Все</button>
+            <button type="button" data-filter="arena" aria-pressed="false">Арена</button>
+            <button type="button" data-filter="gear" aria-pressed="false">Оборудование</button>
+        </div>
+    </header>
+    <div class="gallery">
+        @foreach (var (file, caption, type) in photos)
+        {
+            <a href="~/images/gallery/@(file).webp" class="shot @type" data-category="@(type == "arena" ? "arena" : "gear")">
+                <img src="~/images/gallery/@(file).webp" alt="@caption" loading="lazy" />
+                <span aria-hidden="true">@caption</span>
+            </a>
+        }
+    </div>
+    <dialog id="viewer" aria-label="Просмотр фотографий">
+        <button class="close-photo" aria-label="Закрыть" autofocus>×</button>
+        <img alt="" />
+        <div>
+            <button class="prev-photo" aria-label="Предыдущее фото">←</button>
+            <span aria-live="polite"></span>
+            <button class="next-photo" aria-label="Следующее фото">→</button>
+        </div>
+    </dialog>
+</section>
+<script src="~/js/gallery.js" asp-append-version="true" defer></script>
